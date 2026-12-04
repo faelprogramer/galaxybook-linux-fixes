@@ -22,7 +22,7 @@ if a.action=='disable':
  state.unlink(missing_ok=True)
  print('Drivers Snap locais removidos; feche e reabra os aplicativos.')
  raise SystemExit(0)
-assert os.uname().release=='7.0.0-38-generic'
+assert Path('/run/galaxybook-lakefield/render-node').is_file(),'GPU experimental não validada neste kernel'
 pci=Path('/sys/bus/pci/devices/0000:00:02.0')
 assert Path('/sys/class/dmi/id/product_name').read_text().strip()=='767XCL'
 for name,value in [('vendor','0x8086'),('device','0x9840'),('subsystem_vendor','0x144d'),('subsystem_device','0xc18b')]:assert (pci/name).read_text().strip()==value

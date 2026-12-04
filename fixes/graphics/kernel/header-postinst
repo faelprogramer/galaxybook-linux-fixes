@@ -1,0 +1,6 @@
+#!/bin/sh
+# Header hook: compile before a newly installed Ubuntu kernel is rebooted.
+set -u
+case "${1:-}" in 7.0.0-[0-9]*-generic) ;; *) exit 0 ;; esac
+[ -x /usr/local/libexec/galaxybook-lakefield-build-module ] || exit 0
+/usr/local/libexec/galaxybook-lakefield-build-module "$1" || exit 0

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — kernel 7.0.0-44 e vídeo no Chrome
+
+- Validar após reinicialização a aceleração OpenGL/GNOME e a decodificação VA-API H.264, HEVC Main 8-bit e VP9 Profile 0 no kernel 7.0.0-44.
+- Adicionar hooks para compilar um módulo por ABI da série Linux 7.0.0 quando os fontes e cabeçalhos Ubuntu correspondentes estiverem disponíveis; manter o driver de distribuição quando a compilação ou a pré-verificação falhar.
+- Atualizar as integrações de contas locais, Flatpak, Snap e Waydroid para exigir a validação da GPU no kernel em execução.
+- Registrar diagnóstico do quadrado preto no YouTube: excluir o site no Dark Reader restaurou a reprodução no perfil normal do Chrome.
+
 ## 2026-10-18
 
 - Add experimental Samsung 767XCL / Lakefield 8086:9840 graphics acceleration with i915 and Mesa source patches.

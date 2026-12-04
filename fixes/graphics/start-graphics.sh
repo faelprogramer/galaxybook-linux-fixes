@@ -8,10 +8,11 @@ pci=/sys/bus/pci/devices/0000:00:02.0
 mkdir -p "$state"
 rm -f -- "$state/render-node"
 log() { printf '%s\n' "$*"; logger -t galaxybook-lakefield -- "$*"; }
-# A new kernel must be reviewed/rebuilt explicitly, never forced to use this .ko.
-expected_kernel=$(cat "$base/kernel-release")
-if [[ $(uname -r) != "$expected_kernel" ]]; then
-  log "Kernel $(uname -r) is outside the validated build $expected_kernel; retaining stock software graphics."
+# Only a module compiled against the exact running kernel may load.
+expected_kernel=$(uname -r)
+module=$base/kernels/$expected_kernel/i915.ko
+if [[ ! -r $module ]]; then
+  log "No built Lakefield module for $expected_kernel; retaining stock software graphics."
   exit 0
 fi
 [[ $(cat /sys/class/dmi/id/product_name) == 767XCL &&
@@ -22,8 +23,8 @@ fi
 }
 [[ $(cat /sys/class/graphics/fb0/name) == simpledrmdrmfb &&
    -d $pci/simple-framebuffer.0 ]] || exit 1
-[[ $(modinfo -F lkf_experiment "$base/i915.ko") == render-media-preserve-bootfb-9840-samsung-c18b-v4 ]] || exit 1
-[[ $(modinfo -F vermagic "$base/i915.ko") == "$expected_kernel "* ]] || exit 1
+[[ $(modinfo -F lkf_experiment "$module") == render-media-preserve-bootfb-9840-samsung-c18b-v4 ]] || exit 1
+[[ $(modinfo -F vermagic "$module") == "$expected_kernel "* ]] || exit 1
 loaded=0
 failure() {
   rc=$?
@@ -36,9 +37,9 @@ failure() {
   exit "$rc"
 }
 trap failure EXIT
-IFS=, read -r -a dependencies <<< "$(modinfo -F depends "$base/i915.ko")"
+IFS=, read -r -a dependencies <<< "$(modinfo -F depends "$module")"
 for dep in "${dependencies[@]}"; do [[ -z $dep ]] || modprobe -- "$dep"; done
-insmod "$base/i915.ko" force_probe=9840 enable_guc=0 disable_display=1
+insmod "$module" force_probe=9840 enable_guc=0 disable_display=1
 loaded=1
 [[ $(readlink -f "$pci/driver") == /sys/bus/pci/drivers/i915 ]] || exit 1
 nodes=("$pci"/drm/renderD*)
@@ -68,6 +69,12 @@ env -u LIBGL_ALWAYS_SOFTWARE -u GALLIUM_DRIVER -u MESA_GL_VERSION_OVERRIDE \
   INTEL_FORCE_PROBE=9840 MESA_LOADER_DRIVER_OVERRIDE=iris \
   LKF_EXPERIMENTAL_FIRMWARE_KMS=1 LKF_RENDER_NODE="$node" \
   timeout --kill-after=2s 35s "$base/bin/gbm-smoke" /dev/dri/card0 > "$state/preflight.log" 2>&1
+engines=("$pci"/drm/card*/engine/vcs*)
+[[ ${#engines[@]} -ge 2 && -e ${engines[0]} && -e ${engines[1]} ]] || exit 1
+env LIBVA_DRIVER_NAME=iHD LIBVA_DRIVERS_PATH="$base/media/lib/dri" \
+  LD_LIBRARY_PATH="$base/media/lib:$base/mesa/lib" \
+  timeout --kill-after=2s 20s vainfo --display drm --device "$node" > "$state/vaapi-preflight.log" 2>&1
+/usr/bin/grep -q 'VAProfileH264High' "$state/vaapi-preflight.log"
 printf '%s\n' "$node" > "$state/render-node.tmp"
 chmod 644 "$state/render-node.tmp"
 mv -f -- "$state/render-node.tmp" "$state/render-node"

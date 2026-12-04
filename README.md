@@ -2,8 +2,7 @@
 
 Community-driven fixes, diagnostics and workarounds for running Linux on Samsung Galaxy Book devices.
 
-> **Current validation scope:** Samsung **767XCL / NP767XCM-K02BR**, Ubuntu **26.04**, Linux **7.0.0-38-generic**.  
-> Other models or kernels must be treated as **untested** until someone reports successful results.
+> **Current validation scope:** Samsung **767XCL / NP767XCM-K02BR**, Ubuntu **26.04.1**. Graphics and video decoding were validated on Linux **7.0.0-44-generic**; Bluetooth remains separately validated on **7.0.0-38-generic**. Other models and kernel versions are untested.
 
 [Português abaixo](#português)
 
@@ -13,7 +12,7 @@ Community-driven fixes, diagnostics and workarounds for running Linux on Samsung
 |---|---|---|---|
 | Bluetooth | Intel CcP / `hci_uart` support for `INT33E4` | ✅ Validated | 767XCL, Ubuntu 26.04, Linux 7.0 |
 | Bluetooth | `ibt-20-1-3.sfi/.ddc` missing from initramfs | ✅ Validated | 767XCL, Ubuntu 26.04, Linux 7.0 |
-| Graphics | Lakefield `8086:9840` GPU rendering | ⚠️ Experimental; validated after reboot | 767XCL / 144d:c18b, Ubuntu 26.04.1, Linux 7.0.0-38 |
+| Graphics | Lakefield `8086:9840` GPU rendering and VA-API decode | ⚠️ Experimental; validated after reboot | 767XCL / 144d:c18b, Ubuntu 26.04.1, Linux 7.0.0-44 |
 | Audio | No published fix yet | ⏳ Pending documentation/validation | — |
 | Battery | No published fix yet | ⏳ Pending documentation/validation | — |
 | Suspend | No published fix yet | ⏳ Pending documentation/validation | — |
@@ -61,7 +60,7 @@ sudo ./fixes/bluetooth/install.sh --remover
 
 ## Experimental graphics acceleration
 
-See [graphics installation, verification and rollback](fixes/graphics/README.md). Exact-machine i915 + Mesa patches enable GPU rendering while preserving firmware display. Validated after reboot; pinned kernel; Sober Vulkan integration and user-reported gameplay: [instructions](fixes/sober/README.md).
+See [graphics installation, verification, kernel updates and rollback](fixes/graphics/README.md). Exact-machine i915 + Mesa patches enable GPU rendering while preserving firmware display. Linux 7.0.0-44 and hardware video decoding were validated after reboot. A guarded hook rebuilds modules for later 7.0.0 ABI updates; it does not claim compatibility with future kernel series. Sober integration is documented [here](fixes/sober/README.md).
 
 ## Project principles
 
@@ -79,8 +78,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Coleção comunitária de correções, diagnósticos e workarounds para Linux em notebooks Samsung Galaxy Book.
 
-> **Escopo atualmente validado:** Samsung **767XCL / NP767XCM-K02BR**, Ubuntu **26.04**, Linux **7.0.0-38-generic**.  
-> Outros modelos e kernels devem ser considerados **não testados** até recebermos relatos positivos.
+> **Escopo atualmente validado:** Samsung **767XCL / NP767XCM-K02BR**, Ubuntu **26.04.1**. Os gráficos e a decodificação de vídeo foram validados no Linux **7.0.0-44-generic**; o Bluetooth continua validado separadamente no **7.0.0-38-generic**. Outros modelos e versões de kernel não foram testados.
 
 ## Correções validadas
 
@@ -88,7 +86,7 @@ Coleção comunitária de correções, diagnósticos e workarounds para Linux em
 |---|---|---|---|
 | Bluetooth | Suporte Intel CcP / `hci_uart` para `INT33E4` | ✅ Validado | 767XCL, Ubuntu 26.04, Linux 7.0 |
 | Bluetooth | `ibt-20-1-3.sfi/.ddc` ausentes do initramfs | ✅ Validado | 767XCL, Ubuntu 26.04, Linux 7.0 |
-| Gráficos | Renderização na GPU Lakefield `8086:9840` | ⚠️ Experimental; validada após reinício | 767XCL / 144d:c18b, Ubuntu 26.04.1, Linux 7.0.0-38 |
+| Gráficos | Renderização na GPU Lakefield `8086:9840` e decodificação VA-API | ⚠️ Experimental; validada após reinício | 767XCL / 144d:c18b, Ubuntu 26.04.1, Linux 7.0.0-44 |
 | Áudio | Ainda sem correção publicada | ⏳ Aguardando documentação/validação | — |
 | Bateria | Ainda sem correção publicada | ⏳ Aguardando documentação/validação | — |
 | Suspensão | Ainda sem correção publicada | ⏳ Aguardando documentação/validação | — |
@@ -115,12 +113,14 @@ Este projeto não é oficial da Samsung nem do Ubuntu. Faça backup e leia o scr
 
 ### Aceleração gráfica experimental
 
-[Instalação, verificação, limites e reversão dos gráficos](fixes/graphics/README.md). Patches i915 + Mesa para o modelo exato, com validação após reinício e kernel específico. Integração Vulkan do Sober e relato do usuário de jogo funcional: [instruções](fixes/sober/README.md).
+[Instalação, verificação, atualizações de kernel, limites e reversão dos gráficos](fixes/graphics/README.md). Patches i915 + Mesa para o modelo exato, validados após reinício no kernel 7.0.0-44. O atualizador tenta compilar versões ABI posteriores da série 7.0.0 e falha de modo seguro quando os fontes ou patches não correspondem; outras séries não são cobertas.
 
 
-A correção gráfica também possui integração padrão [Flatpak](fixes/graphics/flatpak/README.md), [Snap](fixes/graphics/snap/README.md) e [Waydroid](fixes/graphics/waydroid/README.md), com bibliotecas próprias para Linux e Android. Veja os testes e limites em [VALIDATION](fixes/graphics/VALIDATION.md). A interface Android usa a GPU Intel; Avatar World1.226 permanece incompatível nesta instalação, com falha registrada na biblioteca libpairipcore.so do aplicativo.
+A correção gráfica possui integração para [Flatpak](fixes/graphics/flatpak/README.md), [Snap](fixes/graphics/snap/README.md) e [Waydroid](fixes/graphics/waydroid/README.md), com bibliotecas próprias para cada ambiente. Os testes e limites estão em [VALIDATION](fixes/graphics/VALIDATION.md). A compatibilidade de jogos Android depende de cada aplicativo.
 
 
 A instalação gráfica padrão agora atende todas as contas locais normais, inclusive contas criadas depois, com extensão Flatpak de sistema e concessão do nó de renderização a cada novo login. Consulte [contas múltiplas e vídeo VA-API](fixes/graphics/README.md#contas-locais-existentes-e-futuras). O Waydroid continua limitado a uma sessão Android ativa por vez.
 
-Vídeo VA-API experimental validado em19/10/2026: H.264, HEVC Main8bit e VP9Profile0, com trabalho dos motores dedicados e conferência de todos os quadros. Fontes, limites e instalação em [gráficos](fixes/graphics/README.md#vídeo-por-va-api-19102026).
+Vídeo VA-API experimental validado para H.264, HEVC Main 8-bit e VP9 Profile 0, com trabalho dos motores dedicados e comparação dos quadros. Fontes, limites e instalação em [gráficos](fixes/graphics/README.md#vídeo-por-va-api-19102026).
+
+O quadrado preto em vídeos do YouTube no Chrome foi resolvido excluindo `youtube.com` no Dark Reader. Veja [o diagnóstico e o procedimento](fixes/graphics/README.md#chrome-youtube-e-dark-reader); não foi necessário reinstalar o Chrome nem desativar a aceleração gráfica.

@@ -17,7 +17,7 @@ if a.action=='disable':
   if (path/'.galaxybook-lakefield').is_file():shutil.rmtree(path)
  print('Extensões gráficas locais desativadas para novos processos Flatpak. Feche e reabra os aplicativos.')
  raise SystemExit(0)
-assert os.uname().release=='7.0.0-38-generic','Kernel fora da versão validada.'
+assert Path('/run/galaxybook-lakefield/render-node').is_file(),'A GPU experimental não passou na verificação deste kernel.'
 pci=Path('/sys/bus/pci/devices/0000:00:02.0')
 assert Path('/sys/class/dmi/id/product_name').read_text().strip()=='767XCL'
 for name,val in [('vendor','0x8086'),('device','0x9840'),('subsystem_vendor','0x144d'),('subsystem_device','0xc18b')]:assert (pci/name).read_text().strip()==val

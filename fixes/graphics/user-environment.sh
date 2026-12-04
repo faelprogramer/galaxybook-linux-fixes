@@ -7,7 +7,7 @@ base=/opt/galaxybook-lakefield
 current_uid=$(id -u)
 [[ $current_uid -ge 1000 && $current_uid -lt 65534 ]] || exit 0
 awk -F: -v uid="$current_uid" '$3 == uid { found=1 } END { exit !found }' /etc/passwd || exit 0
-[[ $(uname -r) == $(cat "$base/kernel-release") ]] || exit 0
+[[ -r $base/kernels/$(uname -r)/i915.ko ]] || exit 0
 IFS= read -r node < /run/galaxybook-lakefield/render-node
 [[ $node == /dev/dri/renderD[0-9]* && -r $node && -w $node ]] || exit 0
 [[ $(readlink -f "/sys/class/drm/${node##*/}/device") == /sys/devices/pci0000:00/0000:00:02.0 ]] || exit 0

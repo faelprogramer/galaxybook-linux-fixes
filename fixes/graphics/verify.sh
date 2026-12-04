@@ -2,10 +2,9 @@
 # Read-only checks: require an Intel renderer and a compositor submitting work.
 set -euo pipefail
 base=/opt/galaxybook-lakefield
-[[ $(uname -r) == 7.0.0-38-generic ]] || { echo 'Kernel fora da versão validada.'; exit 1; }
 systemctl is-active --quiet galaxybook-lakefield-graphics.service
 [[ $(readlink -f /sys/bus/pci/devices/0000:00:02.0/driver) == /sys/bus/pci/drivers/i915 ]]
-[[ $(modinfo -F lkf_experiment "$base/i915.ko") == render-media-preserve-bootfb-9840-samsung-c18b-v4 ]]
+[[ $(modinfo -F lkf_experiment "$base/kernels/$(uname -r)/i915.ko") == render-media-preserve-bootfb-9840-samsung-c18b-v4 ]]
 [[ -r /run/galaxybook-lakefield/render-node ]]
 info=$(glxinfo -B 2>&1)
 printf '%s\n' "$info"

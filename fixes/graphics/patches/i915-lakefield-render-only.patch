@@ -1,5 +1,5 @@
 SPDX-License-Identifier: GPL-2.0-only
-Lakefield render/media changes for Ubuntu Linux 7.0.0-38.38.
+Lakefield render/media changes for Ubuntu Linux 7.0.0 ABI-compatible source.
 
 --- a/intel_device_info.h
 +++ b/intel_device_info.h

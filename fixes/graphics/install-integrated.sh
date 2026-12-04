@@ -8,13 +8,31 @@ user=${1:?Specify the desktop account}
 base=/opt/galaxybook-lakefield
 if [[ ! -d $base ]]; then
  /usr/bin/bash "$root/package/install.sh" "$user"
-else
+elif ! systemctl is-active --quiet galaxybook-lakefield-graphics.service; then
+ current=$(uname -r)
+ if [[ -r $root/package/payload/kernels/$current/i915.ko && ! -r $base/kernels/$current/i915.ko ]]; then
+  install -d -m755 "$base/kernels/$current"
+  install -m644 "$root/package/payload/kernels/$current/i915.ko" "$base/kernels/$current/i915.ko"
+  cp -a "$root/package/payload/kernels/$current/build.json" "$base/kernels/$current/build.json" 2>/dev/null || true
+  printf '%s\n' "$current" > "$base/kernel-release"
+  python3 - "$base" <<'HASH'
+from pathlib import Path
+import hashlib,sys
+b=Path(sys.argv[1]);out=b/'SHA256SUMS';files=sorted(p for p in b.rglob('*') if p.is_file() and not p.is_symlink() and p!=out);out.write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  ./'+str(p.relative_to(b))+'\n' for p in files))
+HASH
+ fi
  /usr/bin/bash "$root/restore.sh"
 fi
 (cd "$base" && sha256sum --status -c SHA256SUMS)
 for file in user-environment.sh start-graphics.sh access-user.py user-access.conf uninstall.sh; do
  install -m644 "$root/$file" "$base/$file"
 done
+install -d -m755 "$base/patches" /usr/local/libexec /etc/kernel/header_postinst.d /etc/apt/apt.conf.d
+install -m644 "$root/patches/i915-lakefield-render-only.patch" "$base/patches/i915-lakefield-render-only.patch"
+install -m755 "$root/kernel/build-module.sh" /usr/local/libexec/galaxybook-lakefield-build-module
+install -m755 "$root/kernel/build-latest.sh" /usr/local/libexec/galaxybook-lakefield-build-latest
+install -m755 "$root/kernel/header-postinst" /etc/kernel/header_postinst.d/zz-galaxybook-lakefield
+install -m644 "$root/kernel/apt-postinst.conf" /etc/apt/apt.conf.d/99galaxybook-lakefield
 chmod 755 "$base/"*.sh "$base/access-user.py"
 install -d -m755 /etc/systemd/user-environment-generators /etc/systemd/system/user@.service.d
 install -m755 "$base/user-environment.sh" /etc/systemd/user-environment-generators/50-galaxybook-lakefield
@@ -22,7 +40,7 @@ install -m644 "$base/user-access.conf" /etc/systemd/system/user@.service.d/50-ga
 python3 - "$base" <<'MANIFEST'
 from pathlib import Path
 import hashlib,sys
-b=Path(sys.argv[1]);p=b/'SHA256SUMS';files=['user-environment.sh','start-graphics.sh','access-user.py','user-access.conf','uninstall.sh'];lines=[x for x in p.read_text().splitlines() if not any(x.endswith('  ./'+f) for f in files)];lines.extend(hashlib.sha256((b/f).read_bytes()).hexdigest()+'  ./'+f for f in files);p.write_text('\n'.join(lines)+'\n')
+b=Path(sys.argv[1]);p=b/'SHA256SUMS';files=sorted(q for q in b.rglob('*') if q.is_file() and not q.is_symlink() and q!=p);p.write_text(''.join(hashlib.sha256(q.read_bytes()).hexdigest()+'  ./'+str(q.relative_to(b))+'\n' for q in files))
 MANIFEST
 if [[ -f $root/package/media/manifest.json ]]; then
  python3 "$root/media/install.py" --payload "$root/package/media"
@@ -32,8 +50,8 @@ systemctl daemon-reload
 if command -v flatpak >/dev/null && [[ -f $root/package/flatpak-host/manifest.json ]]; then
  python3 "$root/flatpak/install-system.py" install --payload "$root/package/flatpak-host"
 fi
-if ! systemctl is-active --quiet galaxybook-lakefield-graphics.service; then
- echo 'Driver preparado para o próximo reinício. Depois confirme a imagem para concluir as integrações.'
+if [[ ! -r /run/galaxybook-lakefield/render-node ]]; then
+ echo 'Driver preparado para o próximo arranque. As integrações de aplicativos serão concluídas após a pré-verificação da GPU.'
  exit 0
 fi
 if command -v snap >/dev/null && [[ -f $root/package/flatpak-host/manifest.json ]]; then

@@ -74,3 +74,15 @@ Esses tempos são contadores acumulados do teste, não medidas comparativas de d
 - Não se afirma decodificação real dentro de cada sandbox: o FFmpeg do SDK22 instalado não inclui os decodificadores VA-API necessários. Os testes de sandbox acima comprovam descoberta e operação da API/superfície, enquanto a decodificação com conferência integral de pixels foi comprovada no host.
 
 Codificação, filtros VPP/VEBox, AV1, perfis/profundidades não exercitados, MediaCodec Android e ativação automática em cada navegador não foram validados. O driver permanece experimental e vinculado ao kernel/hardware exatos.
+
+
+## Kernel 7.0.0-44 e diagnóstico do Chrome — 03/12/2026
+
+Máquina: Samsung 767XCL / NP767XCM-K02BR, Intel Lakefield `8086:9840`, Ubuntu 26.04.1, GNOME Wayland, Linux `7.0.0-44-generic`.
+
+- Após reinicialização, a imagem do desktop estava normal, o serviço gráfico estava ativo e `glxinfo -B` identificou Intel Lakefield com `Accelerated: yes`.
+- `vainfo` carregou Intel media-driver 26.1.5. Os testes de decodificação VA-API H.264 Baseline Full HD (36 quadros), H.264 High 720p (24), HEVC Main 8-bit 720p (24) e VP9 Profile 0 720p (24) produziram quadros com hashes idênticos à referência de software, enquanto o contador dos motores de vídeo aumentou.
+- A instalação possui hooks de compilação para kernels Ubuntu 7.0.0 com módulo separado por ABI. O kernel `7.0.0-44` é o validado aqui; não foi alegado teste de ABI posterior ou outra série.
+- Chrome reproduzia o mesmo vídeo em Convidado e com extensões desativadas, mas o perfil normal mostrava um retângulo preto. Desativar aceleração de vídeo, composição GPU e buffers GPU temporariamente não resolveu. Excluir YouTube do Dark Reader restaurou a imagem, e o usuário confirmou a reprodução normal ao abrir o Chrome comum novamente. Isso aponta para a extensão/filtro do site; não indica falha global da aceleração gráfica.
+
+O resultado do Chrome e o procedimento por site estão em [README.md](README.md#chrome-youtube-e-dark-reader). Não houve reinstalação do navegador.

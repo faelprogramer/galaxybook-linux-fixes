@@ -20,7 +20,7 @@ if a.action=='disable':
  with cfg.open('w') as f:c.write(f)
  dropin.unlink(missing_ok=True);record.unlink();subprocess.run(['systemctl','daemon-reload'],check=True)
  subprocess.run(['waydroid','upgrade','--offline'],check=True);print('Sobreposição gráfica removida; dados Android preservados.');raise SystemExit(0)
-assert os.uname().release=='7.0.0-38-generic'
+assert Path('/run/galaxybook-lakefield/render-node').is_file(),'GPU experimental não validada neste kernel'
 assert Path('/sys/class/dmi/id/product_name').read_text().strip()=='767XCL'
 pci=Path('/sys/bus/pci/devices/0000:00:02.0')
 for k,v in [('vendor','0x8086'),('device','0x9840'),('subsystem_vendor','0x144d'),('subsystem_device','0xc18b')]:assert (pci/k).read_text().strip()==v

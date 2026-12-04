@@ -4,11 +4,11 @@ import argparse,hashlib,json,os,shutil,subprocess
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('--payload',type=Path,required=True);a=p.parse_args();assert os.geteuid()==0
 base=Path('/opt/galaxybook-lakefield');src=a.payload.resolve()
-assert os.uname().release=='7.0.0-38-generic'
 assert Path('/sys/class/dmi/id/product_name').read_text().strip()=='767XCL'
 pci=Path('/sys/bus/pci/devices/0000:00:02.0')
 for name,value in [('vendor','0x8086'),('device','0x9840'),('subsystem_vendor','0x144d'),('subsystem_device','0xc18b')]:assert (pci/name).read_text().strip()==value
-assert subprocess.check_output(['modinfo','-F','lkf_experiment',str(base/'i915.ko')],text=True).strip()=='render-media-preserve-bootfb-9840-samsung-c18b-v4','Use o módulo de vídeo V4 validado.'
+assert Path('/run/galaxybook-lakefield/render-node').is_file(),'Aceleração deste kernel não passou no arranque.'
+assert subprocess.check_output(['modinfo','-F','lkf_experiment',str(base/'kernels'/os.uname().release/'i915.ko')],text=True).strip()=='render-media-preserve-bootfb-9840-samsung-c18b-v4','Use o módulo de vídeo V4 deste kernel.'
 subprocess.run(['sha256sum','--status','-c','SHA256SUMS'],cwd=base,check=True)
 subprocess.run(['sha256sum','--status','-c','SHA256SUMS'],cwd=src,check=True)
 d=json.loads((src/'manifest.json').read_text());assert tuple(map(int,d['glibc_max'].split('.')))<=(2,35)

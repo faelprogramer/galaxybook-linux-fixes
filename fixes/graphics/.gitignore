@@ -1,1 +1,4 @@
 /package/
+/probes/vaapi-device
+__pycache__/
+*.py[cod]

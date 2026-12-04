@@ -1,6 +1,6 @@
 # VA-API experimental para Lakefield
 
-Validado somente em Samsung767XCL, PCI8086:9840/144d:c18b, kernel7.0.0-38-generic. A renderização OpenGL/Vulkan e a decodificação de vídeo são funções separadas. Aqui foi necessário adicionar os motores de vídeo ao descritor i915 e implementar o descritor de produto Lakefield no driver de vídeo.
+Validado somente em Samsung767XCL, PCI8086:9840/144d:c18b, kernel7.0.0-44-generic (teste atual em andamento); a validação anterior foi no kernel7.0.0-38-generic. A renderização OpenGL/Vulkan e a decodificação de vídeo são funções separadas. Aqui foi necessário adicionar os motores de vídeo ao descritor i915 e implementar o descritor de produto Lakefield no driver de vídeo.
 
 O kernel V4 conserva o framebuffer do firmware, o GGTT reservado e as restrições da solução anterior. Acrescenta VCS0/VCS2; o kernel os apresenta como vcs0/vcs1. VEBox de processamento permanece desabilitado: a documentação Lakefield Vol4 descreve seu uso somente em passagem direta. Também não se habilitam codificadores, kernels de mídia ou SFC.
 
