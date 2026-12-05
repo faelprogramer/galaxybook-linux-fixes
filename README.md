@@ -13,6 +13,7 @@ Community-driven fixes, diagnostics and workarounds for running Linux on Samsung
 | Bluetooth | Intel CcP / `hci_uart` support for `INT33E4` | ✅ Validated | 767XCL, Ubuntu 26.04, Linux 7.0 |
 | Bluetooth | `ibt-20-1-3.sfi/.ddc` missing from initramfs | ✅ Validated | 767XCL, Ubuntu 26.04, Linux 7.0 |
 | Graphics | Lakefield `8086:9840` GPU rendering and VA-API decode | ⚠️ Experimental; validated after reboot | 767XCL / 144d:c18b, Ubuntu 26.04.1, Linux 7.0.0-44 |
+| Waydroid | Black screen when launching a game | ⚠️ Experimental workaround; validated only with Avatar World 1.226 | 767XCL, Waydroid 1.6.3 |
 | Audio | No published fix yet | ⏳ Pending documentation/validation | — |
 | Battery | No published fix yet | ⏳ Pending documentation/validation | — |
 | Suspend | No published fix yet | ⏳ Pending documentation/validation | — |
@@ -62,6 +63,10 @@ sudo ./fixes/bluetooth/install.sh --remover
 
 See [graphics installation, verification, kernel updates and rollback](fixes/graphics/README.md). Exact-machine i915 + Mesa patches enable GPU rendering while preserving firmware display. Linux 7.0.0-44 and hardware video decoding were validated after reboot. A guarded hook rebuilds modules for later 7.0.0 ABI updates; it does not claim compatibility with future kernel series. Sober integration is documented [here](fixes/sober/README.md).
 
+### Waydroid game startup workaround
+
+On Waydroid 1.6.3, Avatar World 1.226 rendered its scene and accepted controls after a reversible `lxc.no_new_privs=0` compatibility change. This setting weakens a security restriction for **all apps in the Android container**, so use it only if that tradeoff is acceptable. The script checks the exact Waydroid version and host rule, saves a backup, restarts only the container, and can restore the prior setting. Other games are untested; see [the instructions and limits](fixes/graphics/waydroid/README.md).
+
 ## Project principles
 
 - No compatibility claims without a real report.
@@ -87,6 +92,7 @@ Coleção comunitária de correções, diagnósticos e workarounds para Linux em
 | Bluetooth | Suporte Intel CcP / `hci_uart` para `INT33E4` | ✅ Validado | 767XCL, Ubuntu 26.04, Linux 7.0 |
 | Bluetooth | `ibt-20-1-3.sfi/.ddc` ausentes do initramfs | ✅ Validado | 767XCL, Ubuntu 26.04, Linux 7.0 |
 | Gráficos | Renderização na GPU Lakefield `8086:9840` e decodificação VA-API | ⚠️ Experimental; validada após reinício | 767XCL / 144d:c18b, Ubuntu 26.04.1, Linux 7.0.0-44 |
+| Waydroid | Tela preta ao abrir um jogo | ⚠️ Alternativa experimental; validada somente com Avatar World 1.226 | 767XCL, Waydroid 1.6.3 |
 | Áudio | Ainda sem correção publicada | ⏳ Aguardando documentação/validação | — |
 | Bateria | Ainda sem correção publicada | ⏳ Aguardando documentação/validação | — |
 | Suspensão | Ainda sem correção publicada | ⏳ Aguardando documentação/validação | — |
@@ -117,6 +123,10 @@ Este projeto não é oficial da Samsung nem do Ubuntu. Faça backup e leia o scr
 
 
 A correção gráfica possui integração para [Flatpak](fixes/graphics/flatpak/README.md), [Snap](fixes/graphics/snap/README.md) e [Waydroid](fixes/graphics/waydroid/README.md), com bibliotecas próprias para cada ambiente. Os testes e limites estão em [VALIDATION](fixes/graphics/VALIDATION.md). A compatibilidade de jogos Android depende de cada aplicativo.
+
+### Alternativa para jogos no Waydroid
+
+No Waydroid 1.6.3, Avatar World 1.226 mostrou a cena e aceitou os controles depois de uma alteração reversível para `lxc.no_new_privs=0`. Essa opção reduz uma proteção de segurança para **todos os aplicativos do contêiner Android**; use-a somente se aceitar essa consequência. O script confere a versão e a regra do host, guarda um backup, reinicia apenas o contêiner e permite restaurar o valor anterior. Outros jogos não foram testados; consulte [instruções e limites](fixes/graphics/waydroid/README.md).
 
 
 A instalação gráfica padrão agora atende todas as contas locais normais, inclusive contas criadas depois, com extensão Flatpak de sistema e concessão do nó de renderização a cada novo login. Consulte [contas múltiplas e vídeo VA-API](fixes/graphics/README.md#contas-locais-existentes-e-futuras). O Waydroid continua limitado a uma sessão Android ativa por vez.

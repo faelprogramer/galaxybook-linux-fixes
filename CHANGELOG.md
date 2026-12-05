@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 — compatibilidade de jogos no Waydroid
+
+- Adicionar alternativa reversível para Waydroid 1.6.3: Avatar World 1.226 exibiu a cena e aceitou controles com `lxc.no_new_privs=0`.
+- Documentar que a mudança reduz uma proteção para todos os processos Android, exige consentimento consciente e tem restauração com backup.
+- Limitar a validação ao Avatar World 1.226; nenhum suporte geral a jogos Android é declarado.
+
 ## 2026-12-03 — kernel 7.0.0-44 e vídeo no Chrome
 
 - Validar após reinicialização a aceleração OpenGL/GNOME e a decodificação VA-API H.264, HEVC Main 8-bit e VP9 Profile 0 no kernel 7.0.0-44.
