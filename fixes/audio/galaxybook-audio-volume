@@ -1,0 +1,11 @@
+#!/bin/sh
+export PIPEWIRE_PROPS='{ module.rt = false }'
+for i in $(seq 1 45); do
+ if [ -e /run/galaxybook-lakefield-audio.ready ] && wpctl get-volume @DEFAULT_AUDIO_SINK@ >/dev/null 2>&1; then
+  wpctl set-volume @DEFAULT_AUDIO_SINK@ 1.0
+  wpctl set-mute @DEFAULT_AUDIO_SINK@ 0
+  exit 0
+ fi
+ sleep 1
+done
+exit 1

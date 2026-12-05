@@ -1,0 +1,12 @@
+[Unit]
+Description=Samsung Galaxy Book S Lakefield ISH/ECLite battery fix
+After=systemd-modules-load.service
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/galaxybook-lkf-battery-enable
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

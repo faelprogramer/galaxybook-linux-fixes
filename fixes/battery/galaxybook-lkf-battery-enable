@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -eu
+
+PCI_DEV="0000:00:12.0"
+DRV="/sys/bus/pci/drivers/intel_ish_ipc"
+
+modprobe intel_ish_ipc
+
+[ -d "$DRV" ] || exit 1
+[ -d "/sys/bus/pci/devices/$PCI_DEV" ] || exit 1
+
+CURRENT="$(
+    basename "$(
+        readlink -f "/sys/bus/pci/devices/$PCI_DEV/driver" 2>/dev/null || true
+    )"
+)"
+
+if [ "$CURRENT" != "intel_ish_ipc" ]; then
+    # Lakefield ISH PCI ID.
+    echo "8086 98fc" > "$DRV/new_id" 2>/dev/null || true
+
+    sleep 1
+
+    CURRENT="$(
+        basename "$(
+            readlink -f "/sys/bus/pci/devices/$PCI_DEV/driver" 2>/dev/null || true
+        )"
+    )"
+
+    if [ "$CURRENT" != "intel_ish_ipc" ]; then
+        echo "$PCI_DEV" > "$DRV/bind" 2>/dev/null || true
+    fi
+fi
+
+# O cliente ECLite normalmente é autocarregado pelo barramento ISHTP,
+# mas o modprobe explícito garante que o módulo corrigido seja usado.
+modprobe intel_ishtp_eclite
+
+exit 0

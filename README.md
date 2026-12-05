@@ -14,8 +14,8 @@ Community-driven fixes, diagnostics and workarounds for running Linux on Samsung
 | Bluetooth | `ibt-20-1-3.sfi/.ddc` missing from initramfs | ✅ Validated | 767XCL, Ubuntu 26.04, Linux 7.0 |
 | Graphics | Lakefield `8086:9840` GPU rendering and VA-API decode | ⚠️ Experimental; validated after reboot | 767XCL / 144d:c18b, Ubuntu 26.04.1, Linux 7.0.0-44 |
 | Waydroid | Black screen when launching a game | ⚠️ Experimental workaround; validated only with Avatar World 1.226 | 767XCL, Waydroid 1.6.3 |
-| Audio | No published fix yet | ⏳ Pending documentation/validation | — |
-| Battery | No published fix yet | ⏳ Pending documentation/validation | — |
+| Audio | Lakefield ALC298 amplifier initialization | ✅ Runtime observed; exact 767XCL only | 767XCL / 144d:c18b, Ubuntu 26.04.1 |
+| Battery | Lakefield ISH/ECLite battery interface | ✅ Boot service and DKMS modules observed | 767XCL, Linux 7.0.0-43 and -44 |
 | Suspend | No published fix yet | ⏳ Pending documentation/validation | — |
 | Other Galaxy Book issues | Contributions welcome | 🧪 Case-by-case | — |
 
@@ -59,6 +59,8 @@ To remove:
 sudo ./fixes/bluetooth/install.sh --remover
 ```
 
+Battery/ECLite and audio source packages, install/remove instructions, kernel scope, and validation notes are in [fixes/battery](fixes/battery/README.md) and [fixes/audio](fixes/audio/README.md). Both installers fail closed outside the exact supported hardware/kernel scope documented there.
+
 ## Experimental graphics acceleration
 
 See [graphics installation, verification, kernel updates and rollback](fixes/graphics/README.md). Exact-machine i915 + Mesa patches enable GPU rendering while preserving firmware display. Linux 7.0.0-44 and hardware video decoding were validated after reboot. A guarded hook rebuilds modules for later 7.0.0 ABI updates; it does not claim compatibility with future kernel series. Sober integration is documented [here](fixes/sober/README.md).
@@ -93,8 +95,8 @@ Coleção comunitária de correções, diagnósticos e workarounds para Linux em
 | Bluetooth | `ibt-20-1-3.sfi/.ddc` ausentes do initramfs | ✅ Validado | 767XCL, Ubuntu 26.04, Linux 7.0 |
 | Gráficos | Renderização na GPU Lakefield `8086:9840` e decodificação VA-API | ⚠️ Experimental; validada após reinício | 767XCL / 144d:c18b, Ubuntu 26.04.1, Linux 7.0.0-44 |
 | Waydroid | Tela preta ao abrir um jogo | ⚠️ Alternativa experimental; validada somente com Avatar World 1.226 | 767XCL, Waydroid 1.6.3 |
-| Áudio | Ainda sem correção publicada | ⏳ Aguardando documentação/validação | — |
-| Bateria | Ainda sem correção publicada | ⏳ Aguardando documentação/validação | — |
+| Áudio | Inicialização dos amplificadores Lakefield ALC298 | ✅ Execução observada; somente 767XCL | 767XCL / 144d:c18b, Ubuntu 26.04.1 |
+| Bateria | Interface de bateria Lakefield ISH/ECLite | ✅ Serviço de boot e módulos DKMS observados | 767XCL, Linux 7.0.0-43 e -44 |
 | Suspensão | Ainda sem correção publicada | ⏳ Aguardando documentação/validação | — |
 | Outros problemas | Contribuições são bem-vindas | 🧪 Caso a caso | — |
 
@@ -112,6 +114,8 @@ Remoção:
 ```bash
 sudo ./fixes/bluetooth/install.sh --remover
 ```
+
+Os pacotes-fonte de bateria/ECLite e áudio, instruções de instalação/remoção, limites de kernel e notas de validação estão em [fixes/battery](fixes/battery/README.md) e [fixes/audio](fixes/audio/README.md). Os instaladores param com segurança fora do hardware e do escopo de kernel descritos.
 
 ## Importante
 

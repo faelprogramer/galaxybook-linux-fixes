@@ -1,0 +1,15 @@
+[Unit]
+Description=Samsung Galaxy Book S Intel C18B audio amplifier control
+After=sound.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/galaxybook-lakefield-audio
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=45
+[Install]
+WantedBy=multi-user.target
+[Install]
+WantedBy=multi-user.target

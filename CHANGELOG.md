@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 — bateria/ECLite e áudio Lakefield
+
+- Publicar fonte DKMS ECLite, serviço de vínculo ISH e instruções reversíveis da correção de bateria usada no 767XCL.
+- Publicar daemon, sequência C18B, serviço systemd e configuração de áudio atualmente instalados, com verificações de hardware e limites documentados.
+- Registrar escopo de kernel observado para ECLite (7.0.0-43 e -44); sem alegar suporte a outras séries.
+
 ## 2026-12-05 — compatibilidade de jogos no Waydroid
 
 - Adicionar alternativa reversível para Waydroid 1.6.3: Avatar World 1.226 exibiu a cena e aceitou controles com `lxc.no_new_privs=0`.
